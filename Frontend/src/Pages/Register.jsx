@@ -144,6 +144,13 @@ export default function Register() {
         title="Create Account"
         text="Sign up to start watching your favorite movies and shows."
       />
+      <div className="mb-4 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-3">
+        <p className="text-center text-xs leading-relaxed text-slate-400">
+          Create an account for the independent StreamFlix demo. Use a unique
+          password that you do not use on other websites. This project is not
+          affiliated with Netflix.
+        </p>
+      </div>
 
       <form onSubmit={handleRegister} noValidate className="mt-1">
         <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">

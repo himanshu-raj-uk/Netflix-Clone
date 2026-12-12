@@ -144,7 +144,8 @@ export default function Login() {
     } catch (error) {
       const status = error.response?.status;
       const serverMsg = error.response?.data?.message;
-      const message = serverMsg || getMessage(error, "Unable to sign in. Please try again.");
+      const message =
+        serverMsg || getMessage(error, "Unable to sign in. Please try again.");
       const isTimeout =
         error.code === "ECONNABORTED" ||
         error.message?.includes("timeout") ||
@@ -161,7 +162,9 @@ export default function Login() {
         });
       } else if (
         status === 401 ||
-        /password.*wrong|password.*incorrect|invalid.*password|incorrect.*password|invalid.*credentials/i.test(message)
+        /password.*wrong|password.*incorrect|invalid.*password|incorrect.*password|invalid.*credentials/i.test(
+          message,
+        )
       ) {
         setErrors({
           ...EMPTY_ERRORS,
@@ -257,11 +260,19 @@ export default function Login() {
       </form>
 
       <p className="mt-5 text-center text-xs sm:text-sm text-slate-400">
-        New to Netflix?
+        New to StreamFlix?
         <Link to="/register" className={`ml-1.5 ${linkBtn}`}>
-          Sign up now
+          Create an account
         </Link>
       </p>
+
+      <div className="mt-5 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-3 text-center">
+        <p className="text-xs leading-relaxed text-slate-400">
+          StreamFlix is an independent educational streaming demo. It is not
+          affiliated with or endorsed by Netflix. Do not enter credentials used
+          on other services.
+        </p>
+      </div>
     </AuthLayout>
   );
 }

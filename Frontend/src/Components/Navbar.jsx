@@ -318,13 +318,13 @@ export default function Navbar() {
           <Link
             to="/"
             replace={location.pathname !== "/"}
-            aria-label="Netflix Home"
+            aria-label="StreamFlix Home"
             className="flex shrink-0 items-center transition-transform duration-200 hover:scale-105"
           >
             <img
-              src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg"
-              alt="Netflix"
-              className="w-[clamp(5rem,20vw,6.5rem)] sm:w-24 md:w-28 lg:w-30"
+              src={`${import.meta.env.BASE_URL}streamflix-navbar-logo.png`}
+              alt="StreamFlix"
+              className="h-10 w-auto object-contain sm:h-11 md:h-12"
             />
           </Link>
 

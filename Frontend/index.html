@@ -6,48 +6,60 @@
     <link
       rel="icon"
       type="image/png"
-      sizes="32x32"
-      href="https://image.tmdb.org/t/p/w92/wwemzKWzjKYJFfCeiB57q3r4Bcm.png"
+      sizes="192x192"
+      href="%BASE_URL%streamflix-favicon-192.png"
     />
 
     <link
-      rel="icon"
+      rel="shortcut icon"
       type="image/png"
-      sizes="192x192"
-      href="https://image.tmdb.org/t/p/w500/wwemzKWzjKYJFfCeiB57q3r4Bcm.png"
+      href="%BASE_URL%streamflix-favicon-192.png"
     />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Portfolio educational Netflix clone project for demonstration and educational purposes." />
+    <meta name="theme-color" content="#080B14" />
+
+    <meta
+      name="description"
+      content="StreamFlix is an independent educational streaming platform demo with movie discovery and user accounts."
+    />
+
+    <meta name="application-name" content="StreamFlix" />
 
     <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
     <link rel="dns-prefetch" href="https://image.tmdb.org" />
 
-    <title>Netflix Clone</title>
+    <title>StreamFlix</title>
 
-    <!-- GitHub Pages Single Page App Redirect Handler -->
-    <script type="text/javascript">
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) { 
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
+    <script>
+      (function (l) {
+        if (l.search[1] === "/") {
+          var decoded = l.search
+            .slice(1)
+            .split("&")
+            .map(function (s) {
+              return s.replace(/~and~/g, "&");
+            })
+            .join("?");
+
+          window.history.replaceState(
+            null,
+            null,
+            l.pathname.slice(0, -1) + decoded + l.hash,
           );
         }
-      }(window.location))
+      })(window.location);
     </script>
 
     <style>
       html,
       body {
         margin: 0;
-        background: #000;
+        background: #080b14;
       }
     </style>
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

@@ -4,7 +4,6 @@ import { LoaderCircle } from "lucide-react";
 import * as AuthAPI from "../Redux/AuthAPI";
 import {
   AuthLayout,
-  BackLink,
   FormError,
   Heading,
   authFlow,
@@ -13,11 +12,11 @@ import {
   primaryBtn,
 } from "./AuthUI";
 
-const OTP_TTL_MS = 5 * 60 * 1000; 
+const OTP_TTL_MS = 5 * 60 * 1000;
 
 export default function ResendOTP() {
   const navigate = useNavigate();
-  const flow = authFlow.get(); 
+  const flow = authFlow.get();
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,33 +49,31 @@ export default function ResendOTP() {
 
   return (
     <AuthLayout>
-      <BackLink to="/" replace>
-        Back to home
-      </BackLink>
+      <div className="mx-auto w-full max-w-md min-h-[320px] flex flex-col justify-center py-6">
+        <Heading
+          eyebrow="Verify email"
+          title="Resend code"
+          text={`We will send a new 6-digit code to ${maskEmail(flow.email)}.`}
+        />
 
-      <Heading
-        eyebrow="Verify email"
-        title="Resend code"
-        text={`We will send a new 6-digit code to ${maskEmail(flow.email)}.`}
-      />
+        <FormError message={error} />
 
-      <FormError message={error} />
-
-      <button
-        type="button"
-        onClick={handleResend}
-        disabled={loading}
-        className={`${primaryBtn} mt-3.5`}
-      >
-        {loading ? (
-          <>
-            <LoaderCircle size={18} className="animate-spin text-[#22D3EE]" />
-            Sending code...
-          </>
-        ) : (
-          "Send new code"
-        )}
-      </button>
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={loading}
+          className={`${primaryBtn} mt-3.5`}
+        >
+          {loading ? (
+            <>
+              <LoaderCircle size={18} className="animate-spin text-[#22D3EE]" />
+              Sending code...
+            </>
+          ) : (
+            "Send new code"
+          )}
+        </button>
+      </div>
     </AuthLayout>
   );
 }
