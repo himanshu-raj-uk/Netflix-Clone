@@ -6,7 +6,6 @@ import {
   AuthLayout,
   Field,
   FormError,
-  Heading,
   InfoBox,
   PasswordToggle,
   fieldFromMessage,
@@ -31,6 +30,7 @@ export default function Login() {
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
   const info = location.state?.message || "";
 
   useEffect(() => {
@@ -47,6 +47,7 @@ export default function Login() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "", form: "" }));
   };
@@ -107,19 +108,18 @@ export default function Login() {
       delete profile.accessToken;
       delete profile.refreshToken;
 
-      // Normalise profileImage so navbar always gets a plain string URL
       let rawImage = profile.profileImage;
       let imageUrl =
         typeof rawImage === "string"
           ? rawImage
           : rawImage?.url || rawImage?.secure_url || "";
 
-      // Fallback: If not in login payload, fetch from /user/profile
       if (!imageUrl) {
         try {
           const profileRes = await AuthAPI.getUserProfile();
           const pData = profileRes?.data?.data || profileRes?.data;
           const fetchedImage = pData?.profileImage;
+
           imageUrl =
             typeof fetchedImage === "string"
               ? fetchedImage
@@ -144,8 +144,10 @@ export default function Login() {
     } catch (error) {
       const status = error.response?.status;
       const serverMsg = error.response?.data?.message;
+
       const message =
         serverMsg || getMessage(error, "Unable to sign in. Please try again.");
+
       const isTimeout =
         error.code === "ECONNABORTED" ||
         error.message?.includes("timeout") ||
@@ -171,7 +173,6 @@ export default function Login() {
           password: "Password is wrong. Please try again.",
         });
       } else if (isTimeout) {
-        // When server times out or hangs on wrong password
         setErrors({
           ...EMPTY_ERRORS,
           password: "Password is wrong. Please try again.",
@@ -191,87 +192,98 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <Heading
-        eyebrow="Welcome back"
-        title="Sign In"
-        text="Sign in to continue watching your favorite movies and shows."
-      />
+      <div className="mx-auto w-full max-w-[390px]">
+        <div className="mb-2 text-center">
+          <p className="text-lg font-bold leading-tight tracking-wide text-[#22D3EE] sm:text-2xl">
+            Welcome back
+          </p>
 
-      <InfoBox message={info} />
-
-      <form onSubmit={handleLogin} noValidate>
-        <Field
-          id="email"
-          label="Email address"
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          placeholder="Enter your email address"
-          value={formData.email}
-          onChange={handleChange}
-          disabled={loading}
-          error={errors.email}
-        />
-
-        <Field
-          id="password"
-          label="Password"
-          icon={LockKeyhole}
-          type={showPassword ? "text" : "password"}
-          autoComplete="current-password"
-          placeholder="Enter your password"
-          value={formData.password}
-          onChange={handleChange}
-          disabled={loading}
-          error={errors.password}
-          right={
-            <PasswordToggle
-              show={showPassword}
-              onToggle={() => setShowPassword((p) => !p)}
-            />
-          }
-        />
-
-        <div className="-mt-1 mb-2 text-right">
-          <Link
-            to="/forgot-password"
-            className="text-[11px] sm:text-xs font-semibold text-slate-400 transition-colors hover:text-[#22D3EE] hover:underline underline-offset-4"
-          >
-            Forgot password?
-          </Link>
+          <h1 className="mt-0.5 text-sm font-semibold leading-tight text-white sm:mt-1 sm:text-xl">
+            Sign In
+          </h1>
         </div>
 
-        <FormError message={errors.form} />
+        <InfoBox message={info} />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className={`${primaryBtn} mt-3.5`}
-        >
-          {loading ? (
-            <>
-              <LoaderCircle size={18} className="animate-spin text-[#22D3EE]" />
-              Signing in...
-            </>
-          ) : (
-            "Sign In"
-          )}
-        </button>
-      </form>
+        <form onSubmit={handleLogin} noValidate className="mt-1 space-y-1">
+          <Field
+            compact
+            id="email"
+            label="Email address"
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            placeholder="Enter your email address"
+            value={formData.email}
+            onChange={handleChange}
+            disabled={loading}
+            error={errors.email}
+          />
 
-      <p className="mt-5 text-center text-xs sm:text-sm text-slate-400">
-        New to StreamFlix?
-        <Link to="/register" className={`ml-1.5 ${linkBtn}`}>
-          Create an account
-        </Link>
-      </p>
+          <Field
+            compact
+            id="password"
+            label="Password"
+            icon={LockKeyhole}
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={formData.password}
+            onChange={handleChange}
+            disabled={loading}
+            error={errors.password}
+            right={
+              <PasswordToggle
+                show={showPassword}
+                onToggle={() => setShowPassword((p) => !p)}
+              />
+            }
+          />
 
-      <div className="mt-5 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-3 text-center">
-        <p className="text-xs leading-relaxed text-slate-400">
-          StreamFlix is an independent educational streaming demo. It is not
-          affiliated with or endorsed by Netflix. Do not enter credentials used
-          on other services.
+          <div className="pt-0.5 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-[11px] font-semibold text-slate-400 underline-offset-4 transition-colors hover:text-[#22D3EE] hover:underline sm:text-xs"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          <FormError message={errors.form} />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className={`${primaryBtn} mt-1`}
+          >
+            {loading ? (
+              <>
+                <LoaderCircle
+                  size={18}
+                  className="animate-spin text-[#22D3EE]"
+                />
+                Signing in...
+              </>
+            ) : (
+              "Sign In"
+            )}
+          </button>
+        </form>
+
+        <p className="mt-3 text-center text-xs text-slate-400 sm:mt-4 sm:text-sm">
+          New to StreamFlix?
+          <Link to="/register" className={`ml-1.5 ${linkBtn}`}>
+            Create an account
+          </Link>
         </p>
+
+        <div className="mt-2.5 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2 text-center sm:mt-3 sm:p-2.5">
+          <p className="text-[10px] leading-relaxed text-slate-400 sm:text-xs">
+            StreamFlix is an independent educational streaming demo. It is not
+            affiliated with or endorsed by Netflix. Do not enter credentials
+            used on other services.
+          </p>
+        </div>
       </div>
     </AuthLayout>
   );

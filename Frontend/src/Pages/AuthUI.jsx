@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, CircleAlert, Eye, EyeOff } from "lucide-react";
 
-/* ---------------- helpers ---------------- */
-
 export const getMessage = (error, fallback) =>
   error?.response?.data?.message || error?.response?.data?.error || fallback;
 
 export const isRouteNotFound = (error) => {
   if (error?.response?.status !== 404) return false;
   const message = error.response?.data?.message;
-  return !message || /route|endpoint|cannot\s+(get|post|put|delete)/i.test(message);
+  return (
+    !message || /route|endpoint|cannot\s+(get|post|put|delete)/i.test(message)
+  );
 };
 
 export const normalizeEmail = (value = "") => value.trim().toLowerCase();
@@ -35,24 +35,25 @@ export const authFlow = {
 export const maskEmail = (email = "") => {
   const [name, domain] = email.split("@");
   if (!domain) return email;
-  return `${name.slice(0, 2)}${"*".repeat(Math.max(name.length - 2, 1))}@${domain}`;
+  return `${name.slice(0, 2)}${"*".repeat(
+    Math.max(name.length - 2, 1),
+  )}@${domain}`;
 };
 
-/* ---------------- curated cinematic backdrops ---------------- */
-
 const CINEMATIC_POSTERS = [
-  "https://image.tmdb.org/t/p/original/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", // Stranger Things
-  "https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s520b42.jpg", // Dune: Part Two
-  "https://image.tmdb.org/t/p/original/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg", // Oppenheimer
-  "https://image.tmdb.org/t/p/original/gg4IBva7UC9nj0jt7NmFY9UbP10.jpg", // Spider-Man: Across the Spider-Verse
-  "https://image.tmdb.org/t/p/original/vL5W4BpP9Vh1sL7HGugip2359Kc.jpg", // Avatar: The Way of Water
-  "https://image.tmdb.org/t/p/original/nMKdUUepR0i5zn0y1T4CsSB5chy.jpg", // The Dark Knight
+  "https://image.tmdb.org/t/p/original/56v2KjBlU4XaOv9rVYEQypROD7P.jpg",
+  "https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s520b42.jpg",
+  "https://image.tmdb.org/t/p/original/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg",
+  "https://image.tmdb.org/t/p/original/gg4IBva7UC9nj0jt7NmFY9UbP10.jpg",
+  "https://image.tmdb.org/t/p/original/vL5W4BpP9Vh1sL7HGugip2359Kc.jpg",
+  "https://image.tmdb.org/t/p/original/nMKdUUepR0i5zn0y1T4CsSB5chy.jpg",
 ];
 
-/* ---------------- styles ---------------- */
-
 const AUTH_CSS = `
-.auth-input { color-scheme: dark; }
+.auth-input {
+  color-scheme: dark;
+}
+
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:hover,
 .auth-input:-webkit-autofill:focus {
@@ -64,7 +65,9 @@ const AUTH_CSS = `
 `;
 
 const fieldClass = (hasError, compact) =>
-  `auth-input ${compact ? "h-12 sm:h-10 text-xs sm:text-sm" : "h-12 sm:h-11 text-xs sm:text-sm"} w-full rounded-xl border bg-[#0b0f19]/80 py-2 pl-9 sm:pl-10 pr-4 text-white outline-none transition-all duration-200 placeholder:text-slate-500 hover:border-[#8B5CF6]/50 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-60 ${
+  `auth-input ${
+    compact ? "h-10 text-xs sm:text-sm" : "h-12 sm:h-11 text-xs sm:text-sm"
+  } w-full rounded-xl border bg-[#0b0f19]/80 py-2 pl-9 sm:pl-10 pr-4 text-white outline-none transition-all duration-200 placeholder:text-slate-500 hover:border-[#8B5CF6]/50 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/25 disabled:cursor-not-allowed disabled:opacity-60 ${
     hasError
       ? "border-red-500/80 focus:border-red-500 focus:ring-red-500/20"
       : "border-white/10"
@@ -76,8 +79,6 @@ export const primaryBtn =
 export const linkBtn =
   "font-semibold text-[#22D3EE] transition-colors hover:text-[#8B5CF6] hover:underline underline-offset-4";
 
-/* ---------------- layout ---------------- */
-
 export function AuthLayout({ children, wide = false }) {
   const [posterIndex, setPosterIndex] = useState(0);
 
@@ -85,67 +86,61 @@ export function AuthLayout({ children, wide = false }) {
     const timer = setInterval(() => {
       setPosterIndex((prev) => (prev + 1) % CINEMATIC_POSTERS.length);
     }, 6500);
+
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-[#070913] px-3.5 py-12 sm:px-6">
+    <main className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-[#070913] px-3 py-5 sm:px-6 sm:py-8">
       <style>{AUTH_CSS}</style>
 
-      {/* Crossfading Movie Poster Slideshow with Smooth Zoom */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {CINEMATIC_POSTERS.map((poster, index) => {
-          const isActive = index === posterIndex;
-          return (
-            <div
-              key={poster}
-              aria-hidden="true"
-              className={`absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out ${
-                isActive
-                  ? "opacity-35 scale-100 filter blur-[1px]"
-                  : "opacity-0 scale-105 pointer-events-none"
-              }`}
-              style={{
-                backgroundImage: `url('${poster}')`,
-              }}
-            />
-          );
-        })}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        {CINEMATIC_POSTERS.map((poster, index) => (
+          <div
+            key={poster}
+            aria-hidden="true"
+            className={`absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out ${
+              index === posterIndex
+                ? "scale-100 opacity-35 blur-[1px]"
+                : "pointer-events-none scale-105 opacity-0"
+            }`}
+            style={{
+              backgroundImage: `url('${poster}')`,
+            }}
+          />
+        ))}
 
-        {/* Ambient Dark Overlays & Glows */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#070913] via-[#070913]/65 to-[#070913]/90"
         />
+
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.18)_0%,transparent_60%)]"
         />
+
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(34,211,238,0.12)_0%,transparent_50%)]"
         />
       </div>
 
-      {/* Brand logo at top left */}
       <Link
         to="/"
-        aria-label="Netflix home"
-        className="absolute left-4 top-4 z-20 transition-all duration-300 hover:scale-105 sm:left-7 sm:top-6"
+        aria-label="StreamFlix home"
+        className="absolute left-3 top-3 z-20 transition-transform duration-300 hover:scale-105 sm:left-6 sm:top-5"
       >
         <img
-          src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg"
-          alt="Netflix"
-          className="w-20 sm:w-28 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]"
+          src={`${import.meta.env.BASE_URL}streamflix-navbar-logo.png`}
+          alt="StreamFlix"
+          className="h-8 w-auto max-w-32 object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:h-10 sm:max-w-40"
         />
       </Link>
 
-      {/* Medium-sized, ultra-responsive Glassmorphic Auth Card */}
       <section
-        className={`relative z-10 my-auto w-full rounded-2xl border border-white/10 bg-[#0e1424]/85 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(139,92,246,0.12)] backdrop-blur-xl transition-all duration-300 ${
-          wide
-            ? "max-w-[94vw] sm:max-w-[460px] md:max-w-[480px] p-4 sm:p-6"
-            : "max-w-[92vw] sm:max-w-[380px] md:max-w-[390px] p-5 sm:p-6"
+        className={`relative z-10 my-auto w-full rounded-2xl border border-white/10 bg-[#0e1424]/90 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(139,92,246,0.12)] backdrop-blur-xl transition-all duration-300 ${
+          wide ? "max-w-[440px] p-4 sm:p-5" : "max-w-[390px] p-4 sm:p-6"
         }`}
       >
         {children}
@@ -154,7 +149,11 @@ export function AuthLayout({ children, wide = false }) {
   );
 }
 
-export function BackLink({ to, replace = false, children = "Back to sign in" }) {
+export function BackLink({
+  to,
+  replace = false,
+  children = "Back to sign in",
+}) {
   return (
     <Link
       to={to}
@@ -169,7 +168,7 @@ export function BackLink({ to, replace = false, children = "Back to sign in" }) 
 
 export function Heading({ eyebrow, title, text, compact = false }) {
   return (
-    <div className={compact ? "mb-3" : "mb-4 sm:mb-5"}>
+    <div className={compact ? "mb-2" : "mb-4 sm:mb-5"}>
       {eyebrow && (
         <p
           className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#22D3EE] ${
@@ -179,6 +178,7 @@ export function Heading({ eyebrow, title, text, compact = false }) {
           {eyebrow}
         </p>
       )}
+
       <h1
         className={`font-black tracking-tight text-white ${
           compact ? "text-xl sm:text-2xl" : "text-xl sm:text-2xl md:text-[26px]"
@@ -186,6 +186,7 @@ export function Heading({ eyebrow, title, text, compact = false }) {
       >
         {title}
       </h1>
+
       {text && (
         <p
           className={`break-words text-xs sm:text-sm text-slate-400 ${
@@ -201,6 +202,7 @@ export function Heading({ eyebrow, title, text, compact = false }) {
 
 export function FormError({ message }) {
   if (!message) return null;
+
   return (
     <p
       role="alert"
@@ -214,14 +216,13 @@ export function FormError({ message }) {
 
 export function InfoBox({ message }) {
   if (!message) return null;
+
   return (
     <p className="mb-3 rounded-lg border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-3 py-2 text-xs font-medium text-[#22D3EE]">
       {message}
     </p>
   );
 }
-
-/* ---------------- inputs ---------------- */
 
 export function Field({
   id,
@@ -243,6 +244,7 @@ export function Field({
       >
         {label}
       </label>
+
       <div className="relative">
         {Icon && (
           <Icon
@@ -250,6 +252,7 @@ export function Field({
             className="pointer-events-none absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#8B5CF6]"
           />
         )}
+
         <input
           id={id}
           name={id}
@@ -260,9 +263,19 @@ export function Field({
           } ${right ? "pr-10 sm:pr-11" : ""} ${className}`}
           {...inputProps}
         />
+
         {right}
       </div>
-      <div className={compact ? "min-h-[16px] pt-0.5" : "min-h-[18px] pt-1"}>
+
+      <div
+        className={
+          compact
+            ? error
+              ? "min-h-[14px] pt-0.5"
+              : "h-1"
+            : "min-h-[18px] pt-1"
+        }
+      >
         {error && (
           <p
             id={`${id}-error`}
@@ -291,8 +304,6 @@ export function PasswordToggle({ show, onToggle }) {
   );
 }
 
-/* ---------------- 6-digit OTP boxes ---------------- */
-
 export function OtpInput({ value, onChange, disabled, error }) {
   const refs = useRef([]);
 
@@ -305,13 +316,16 @@ export function OtpInput({ value, onChange, disabled, error }) {
   const handleInput = (i, e) => {
     const digit = e.target.value.replace(/\D/g, "").slice(-1);
     if (!digit) return;
+
     onChange((value.slice(0, i) + digit + value.slice(i + 1)).slice(0, 6));
+
     focusBox(i + 1);
   };
 
   const handleKeyDown = (i, e) => {
     if (e.key === "Backspace") {
       e.preventDefault();
+
       if (value[i]) {
         onChange(value.slice(0, i) + value.slice(i + 1));
       } else if (i > 0) {
@@ -329,8 +343,14 @@ export function OtpInput({ value, onChange, disabled, error }) {
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+
+    const pasted = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 6);
+
     if (!pasted) return;
+
     onChange(pasted);
     focusBox(pasted.length);
   };
@@ -367,8 +387,8 @@ export function OtpInput({ value, onChange, disabled, error }) {
               error
                 ? "border-red-500"
                 : value[i]
-                ? "border-[#8B5CF6] text-[#22D3EE] ring-1 ring-[#8B5CF6]/30"
-                : "border-white/15 focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6]/30"
+                  ? "border-[#8B5CF6] text-[#22D3EE] ring-1 ring-[#8B5CF6]/30"
+                  : "border-white/15 focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6]/30"
             }`}
           />
         ))}

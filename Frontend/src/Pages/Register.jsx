@@ -41,11 +41,7 @@ export default function Register() {
 
   const handleChange = (e) => {
     const { id, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [id]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
   const goToOtp = (token, email, message = "") => {
@@ -60,7 +56,6 @@ export default function Register() {
     const name = formData.name.trim();
     const email = normalizeEmail(formData.email);
     const { password, confirmPassword } = formData;
-
     const next = { ...EMPTY_ERRORS };
 
     if (!name) next.name = "Please enter your name.";
@@ -84,11 +79,7 @@ export default function Register() {
     setErrors(EMPTY_ERRORS);
 
     try {
-      const response = await AuthAPI.registerUser({
-        name,
-        email,
-        password,
-      });
+      const response = await AuthAPI.registerUser({ name, email, password });
 
       goToOtp(
         response.data?.verificationToken,
@@ -138,22 +129,16 @@ export default function Register() {
 
   return (
     <AuthLayout wide>
-      <Heading
-        compact
-        eyebrow="Join us"
-        title="Create Account"
-        text="Sign up to start watching your favorite movies and shows."
-      />
-      <div className="mb-4 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-3">
-        <p className="text-center text-xs leading-relaxed text-slate-400">
-          Create an account for the independent StreamFlix demo. Use a unique
-          password that you do not use on other websites. This project is not
-          affiliated with Netflix.
-        </p>
-      </div>
+      <div className="mx-auto w-full max-w-[410px]">
+        <div className="mb-2 text-center sm:mb-4">
+          <Heading compact eyebrow="Join us" title="Create Account" />
+        </div>
 
-      <form onSubmit={handleRegister} noValidate className="mt-1">
-        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+        <form
+          onSubmit={handleRegister}
+          noValidate
+          className="space-y-0.5 sm:space-y-1.5"
+        >
           <Field
             compact
             id="name"
@@ -167,23 +152,21 @@ export default function Register() {
             disabled={loading}
             error={errors.name}
           />
-        </div>
 
-        <Field
-          compact
-          id="email"
-          label="Email address"
-          icon={Mail}
-          type="email"
-          autoComplete="email"
-          placeholder="Enter your email address"
-          value={formData.email}
-          onChange={handleChange}
-          disabled={loading}
-          error={errors.email}
-        />
+          <Field
+            compact
+            id="email"
+            label="Email address"
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            placeholder="Enter your email address"
+            value={formData.email}
+            onChange={handleChange}
+            disabled={loading}
+            error={errors.email}
+          />
 
-        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
           <Field
             compact
             id="password"
@@ -212,32 +195,42 @@ export default function Register() {
             disabled={loading}
             error={errors.confirmPassword}
           />
+
+          <FormError message={errors.form} />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className={`${primaryBtn} mt-1.5 sm:mt-2`}
+          >
+            {loading ? (
+              <>
+                <LoaderCircle
+                  size={18}
+                  className="animate-spin text-[#22D3EE]"
+                />
+                Creating account...
+              </>
+            ) : (
+              "Sign Up"
+            )}
+          </button>
+        </form>
+
+        <p className="mt-2.5 text-center text-xs text-slate-400 sm:mt-4 sm:text-sm">
+          Already have an account?
+          <Link to="/login" className={`ml-1.5 ${linkBtn}`}>
+            Sign in
+          </Link>
+        </p>
+
+        <div className="mt-2 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2 sm:mt-3 sm:p-2.5">
+          <p className="text-center text-[10px] leading-relaxed text-slate-400 sm:text-xs">
+            Independent StreamFlix demo. Use a unique password that you do not
+            use on other websites. Not affiliated with Netflix.
+          </p>
         </div>
-
-        <FormError message={errors.form} />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className={`${primaryBtn} mt-2.5`}
-        >
-          {loading ? (
-            <>
-              <LoaderCircle size={18} className="animate-spin text-[#22D3EE]" />
-              Creating account...
-            </>
-          ) : (
-            "Sign Up"
-          )}
-        </button>
-      </form>
-
-      <p className="mt-4 text-center text-xs sm:text-sm text-slate-400">
-        Already have an account?
-        <Link to="/login" className={`ml-1.5 ${linkBtn}`}>
-          Sign in
-        </Link>
-      </p>
+      </div>
     </AuthLayout>
   );
 }
